@@ -1,0 +1,216 @@
+<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>SMART BUS — To‘lov nazorati</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#172238;--muted:#66748b;--sec:#edf1f7;--sect:#34445c;--flash:#ffd3d0;--blue:#3267e9;--red:#e5322d;--green:#12845f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1426;--card:#18253f;--ink:#e8eefb;--muted:#9aa8c2;--sec:#2c3e60;--sect:#e8eefb;--flash:#5a1010}}
+:root[data-theme="dark"]{--bg:#0b1426;--card:#18253f;--ink:#e8eefb;--muted:#9aa8c2;--sec:#2c3e60;--sect:#e8eefb;--flash:#5a1010}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px "Segoe UI",Arial,sans-serif}
+.wrap{display:grid;grid-template-columns:1fr 330px;gap:16px;padding:16px;align-items:start}
+.card{background:var(--card);border-radius:14px;padding:16px;border:1px solid #8a9ab520}h1{font-size:18px;margin:0 0 4px}.muted{color:var(--muted);font-size:12px}
+.cam{position:relative;border-radius:10px;overflow:hidden;background:#000;aspect-ratio:16/9;margin-top:10px}.cam video,.cam canvas{position:absolute;inset:0;width:100%;height:100%}
+button{border:0;border-radius:8px;padding:10px 14px;font:inherit;font-weight:650;color:#fff;background:var(--blue);cursor:pointer}button.g{background:var(--sec);color:var(--sect)}button:focus-visible,input:focus-visible{outline:3px solid var(--blue)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}input{padding:6px 8px;border-radius:6px;border:1px solid #8a9ab560;background:var(--bg);color:var(--ink);font:inherit}
+#qr,#rq{background:#fff;border-radius:10px;padding:4px;width:min(270px,80vw);margin:12px auto 8px}#qr svg,#rq svg{display:block;width:100%;height:auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;text-align:center}.stats b{display:block;font-size:28px}
+#alerts:not(:empty){margin-bottom:12px;display:grid;gap:12px}
+.alert{display:flex;gap:16px;align-items:center;background:var(--red);border-radius:14px;padding:14px;color:#fff}
+.alert img{width:170px;height:200px;object-fit:cover;object-position:top;border-radius:10px;border:3px solid #fff;flex-shrink:0}.alert h2{margin:0 0 6px;font-size:clamp(26px,4vw,44px)}.alert p{margin:0 0 10px}
+.pay{max-width:460px;margin:0 auto;padding:28px 16px;text-align:center}.pay h1{font-size:30px;margin:6px 0}.pay .big{font-size:21px;font-weight:750;margin:0 0 8px;color:var(--green)}.okm{font-size:76px}.welcome-note{color:var(--muted);margin:0 0 22px}.ticket-box{background:var(--card);border:1px solid #8a9ab540;border-radius:18px;padding:18px 12px;margin:0 auto 18px;box-shadow:0 8px 24px #0000000d}.ticket-title{font-size:13px;font-weight:800;letter-spacing:.5px;margin:0;color:var(--ink)}.scan-help{font-weight:650;margin:8px 0 6px}
+.toast{margin-bottom:12px;border-radius:14px;padding:14px 18px;color:#fff}.toast:empty{display:none}.toast div{font-size:clamp(26px,4vw,44px);font-weight:800}.toast small{font-size:15px}.toast.ok{background:var(--green)}.toast.warn{background:#9a5b0c}
+body.alarm{animation:fl 1s steps(1) infinite}@keyframes fl{0%{background:var(--bg)}50%{background:var(--flash)}}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;padding:10px;gap:10px}.alert{flex-direction:column;text-align:center}}
+    @media(max-width:600px){body{font-size:14px}.card{padding:12px}.cam{aspect-ratio:4/3}.row{display:grid;grid-template-columns:1fr 1fr}.row button{width:100%;padding:11px 8px;font-size:13px}.stats b{font-size:23px}#qr,#rq{width:min(240px,75vw)}.alert img{width:min(170px,70vw);height:180px}.pay{padding:22px 12px}.pay h1{font-size:26px}}@media(prefers-reduced-motion:reduce){body.alarm{animation:none;background:var(--flash)}}
+</style></head><body>
+<div id="ph" hidden>
+  <div class="pay">
+    <div class="okm">🚌</div>
+    <h1>Assalomu alaykum!</h1>
+    <p class="big">Sizga oq yo‘l tilaymiz!</p>
+    <p class="welcome-note">Safaringiz bexatar va maroqli o‘tsin.</p>
+    <div class="ticket-box">
+      <p class="ticket-title">SIZNING BIR MARTALIK QR KODINGIZ</p>
+      <div id="rq"></div>
+      <p class="scan-help">Ushbu QR kodni avtobusdagi nazorat kamerasiga ko‘rsating.</p>
+      <p class="muted" id="rt"></p>
+    </div>
+    <p class="muted">SMART BUS · BUS-017</p>
+  </div>
+</div>
+<div class="wrap" id="mon"><main><div class="toast" id="toast" aria-live="polite"></div><div id="alerts" role="alert"></div>
+<div class="card"><h1>Jonli kamera</h1><div class="muted" id="st">Telefon yoki noutbuk kamerasiga ruxsat bering, so‘ng “Nazoratni boshlash” ni bosing</div>
+<div class="cam"><video id="v" autoplay muted playsinline></video><canvas id="ov"></canvas></div>
+<div class="row"><button id="go">Nazoratni boshlash</button><button class="g" id="switchCam">Kamerani almashtirish</button><button class="g" id="bgb">Fonni yangilash</button><button class="g" id="tP">Test: yo‘lovchi o‘tdi</button><button class="g" id="tS">Test: bir martalik QR ko‘rsatildi</button></div></div></main>
+<aside class="card"><h1>To‘lov QR kodi</h1><div class="muted">Yo‘lovchi ushbu QR kodni telefonida skanerlaydi. Telefonda “Assalomu alaykum! Sizga oq yo‘l tilaymiz!” yozuvi va bir martalik QR chiqadi. Uni nazorat kamerasiga ko‘rsatadi.</div>
+<div id="qr"></div><label class="muted">Telefon ochadigan havola<input id="url" style="width:100%"></label>
+<div class="stats"><div><b id="nP">0</b>o‘tdi</div><div><b id="nOk">0</b>to‘ladi</div><div><b id="nBad">0</b>to‘lamadi</div></div>
+<p class="muted">Kirgandan keyin to‘lov uchun vaqt: <input id="grace" type="number" value="10" min="3" max="60" style="width:64px"> soniya</p></aside></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+const PAGE_URL=location.href.split("#")[0];
+const $=id=>document.getElementById(id);
+let ac,osc,sirenT=0,run=false,bg=null,model=null,cd=0,toastT=0,tracks=[],nextId=1,credits=[],pending=[],alerts=[],nP=0,nOk=0,camFacing="environment",cameraStream=null;
+const A=()=>ac||(ac=new(window.AudioContext||window.webkitAudioContext)());
+const sum=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))%46656,7).toString(36);
+function qrSvg(el,text){try{const q=qrcode(0,"M");q.addData(text);q.make();el.innerHTML=q.createSvgTag(6)}catch(e){el.textContent=text}}
+function view(){
+ const p=location.hash==="#pay";$("ph").hidden=!p;$("mon").hidden=p;
+ clearInterval(cd);
+ if(p){
+  const now=Date.now(),t=now.toString(36),bytes=new Uint8Array(8);
+  if(window.crypto&&crypto.getRandomValues) crypto.getRandomValues(bytes);
+  else for(let i=0;i<bytes.length;i++) bytes[i]=Math.floor(Math.random()*256);
+  const n=Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
+  const e=now+120000,id=n.slice(0,4).toUpperCase();
+  // Har safar telefon avtobus QR ini ochganda yangi, 2 daqiqalik token yaratiladi.
+  qrSvg($("rq"),["SBUS1",t,n,sum(t+n)].join("."));$("rq").hidden=false;
+  const tick=()=>{const s=Math.round((e-Date.now())/1000);
+   if(s<=0){clearInterval(cd);$("rq").hidden=true;$("rt").textContent="Muddati tugadi. Yangi QR olish uchun avtobusdagi QR ni qayta skanerlang."}
+   else $("rt").textContent="Bir martalik QR № "+id+" · amal qiladi: "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+  tick();cd=setInterval(tick,1000)
+ }
+}
+addEventListener("hashchange",view);addEventListener("pageshow",e=>{if(e.persisted)view()});view();
+$("url").value=(PAGE_URL||location.href).split("#")[0]+"#pay";$("url").oninput=()=>qrSvg($("qr"),$("url").value);qrSvg($("qr"),$("url").value);
+function siren(on){
+ if(on&&!sirenT){A().resume();osc=ac.createOscillator();const g=ac.createGain();osc.type="square";g.gain.value=.3;osc.connect(g);g.connect(ac.destination);osc.start();let h=0;
+  sirenT=setInterval(()=>osc.frequency.setValueAtTime(h++%2?1500:900,ac.currentTime),280)}
+ if(!on&&sirenT){clearInterval(sirenT);sirenT=0;osc.stop()}
+}
+function snap(b){
+ const v=$("v"),w=v.videoWidth,h=v.videoHeight,c=document.createElement("canvas");
+ if(!w){c.width=c.height=200;return c.toDataURL()}
+ let[x,y,bw,bh]=b||[0,0,w,h];const m=.12;x=Math.max(0,x-bw*m);y=Math.max(0,y-bh*m);bw=Math.min(w-x,bw*(1+2*m));bh=Math.min(h-y,bh*(1+2*m));
+ c.width=300;c.height=Math.round(300*bh/bw);c.getContext("2d").drawImage(v,x,y,bw,bh,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.85)
+}
+function draw(){
+ $("nP").textContent=nP;$("nOk").textContent=nOk;$("nBad").textContent=alerts.length;
+ $("alerts").innerHTML=alerts.map((a,i)=>`<div class="alert"><img src="${a.snap}" alt="To‘lamagan yo‘lovchi"><div><h2>TO‘LOV QILMADI</h2><p>Bir martalik QR ni ko‘rsatmaguncha signal to‘xtamaydi · ${new Date(a.t).toLocaleTimeString()}</p><button class="g" onclick="dismiss(${i})">Xato signal — o‘chirish</button></div></div>`).join("");
+ document.body.classList.toggle("alarm",alerts.length>0);siren(alerts.length>0)
+}
+function dismiss(i){alerts.splice(i,1);draw()}
+function onScan(){
+ // QR kamera tomonidan muvaffaqiyatli o‘qilganda to‘lov darhol tasdiqlanadi.
+ // Agar yo‘lovchi kutilayotgan yoki ogohlantirish holatida bo‘lsa, unga biriktiriladi.
+ if(alerts.length) alerts.shift();
+ else if(pending.length) pending.shift().tr.fin=true;
+ else credits.push(Date.now());
+ nOk++;
+ draw();
+}
+function board(tr){
+ nP++;
+ credits=credits.filter(t=>Date.now()-t<30000);
+ if(credits.length){credits.shift();tr.fin=true;}
+ else pending.push({t:Date.now(),tr});
+ draw();
+}
+setInterval(()=>{
+ const g=($("grace").value||10)*1000,n=Date.now(),L=alerts.length;
+ pending=pending.filter(p=>{if(n-p.t<g)return true;p.tr.fin=true;alerts.push({id:p.tr.id,snap:p.tr.snap,t:n});return false});
+ if(alerts.length!==L)draw()
+},300);
+const GW=64,GH=36,gc=document.createElement("canvas"),gx=gc.getContext("2d",{willReadFrequently:true});gc.width=GW;gc.height=GH;
+function motion(){
+ const v=$("v");if(v.readyState<2||!v.videoWidth)return[];
+ gx.drawImage(v,0,0,GW,GH);const px=gx.getImageData(0,0,GW,GH).data,N=GW*GH,g=new Float32Array(N);
+ for(let i=0;i<N;i++)g[i]=px[i*4]*.3+px[i*4+1]*.59+px[i*4+2]*.11;
+ if(!bg){bg=g;return[]}
+ const m=new Uint8Array(N);let c=0;
+ for(let i=0;i<N;i++){if(Math.abs(g[i]-bg[i])>28){m[i]=1;c++}bg[i]+=(g[i]-bg[i])*(m[i]?.002:.03)}
+ if(c>N*.6){bg=g;return[]}
+ const d=new Uint8Array(N);
+ for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(m[y*GW+x])for(let j=-1;j<2;j++)for(let k=-1;k<2;k++){const a=x+k,b=y+j;if(a>=0&&a<GW&&b>=0&&b<GH)d[b*GW+a]=1}
+ const out=[],sx=v.videoWidth/GW,sy=v.videoHeight/GH;
+ for(let s=0;s<N;s++){
+  if(d[s]!==1)continue;const st=[s];let x0=GW,y0=GH,x1=0,y1=0,a=0;d[s]=2;
+  while(st.length){const p=st.pop(),x=p%GW,y=(p-x)/GW;a++;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+   for(const q of[p-1,p+1,p-GW,p+GW])if(q>=0&&q<N&&d[q]===1&&Math.abs(q%GW-x)<2){d[q]=2;st.push(q)}}
+  if(a>N*.025)out.push({bbox:[x0*sx,y0*sy,(x1-x0+1)*sx,(y1-y0+1)*sy]})
+ }
+ return out
+}
+function track(d){
+ const now=Date.now(),W=$("v").videoWidth,free=tracks.slice();
+ d.forEach(o=>{
+  const cx=o.bbox[0]+o.bbox[2]/2,cy=o.bbox[1]+o.bbox[3]/2;let best=null,bd=W*.25;
+  free.forEach(t=>{const k=Math.hypot(t.cx-cx,t.cy-cy);if(k<bd){bd=k;best=t}});
+  if(best){free.splice(free.indexOf(best),1);Object.assign(best,{cx,cy,seen:now,box:o.bbox});best.hits++}
+  else tracks.push({id:nextId++,cx,cy,seen:now,box:o.bbox,hits:1,fin:false,sn:0})
+ });
+ tracks=tracks.filter(t=>now-t.seen<3000);
+ tracks.forEach(t=>{
+  if(t.seen===now&&!t.fin&&now-t.sn>600){t.snap=snap(t.box);t.sn=now}
+  if(!t.done&&t.hits>=4){t.done=true;board(t)}
+ })
+}
+function paint(){
+ const v=$("v"),c=$("ov");if(!v.videoWidth)return;c.width=v.videoWidth;c.height=v.videoHeight;
+ const x=c.getContext("2d");x.lineWidth=4;x.font="bold 24px Segoe UI";
+ tracks.forEach(t=>{
+  if(Date.now()-t.seen>400)return;const[a,b,w,h]=t.box,bad=alerts.some(q=>q.id===t.id);
+  x.strokeStyle=x.fillStyle=bad?"#e5322d":t.fin?"#25c08a":"#f2b01e";x.strokeRect(a,b,w,h);
+  x.fillText(bad?"TO‘LAMADI":t.fin?"TO‘LADI":"#"+t.id+" kutilmoqda",a+6,b+26)
+ })
+}
+const loadJs=u=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+async function loop(){
+ const v=$("v");
+ try{
+  const d=model&&v.readyState>=2?(await model.detect(v)).filter(o=>o.class==="person"&&o.score>.55&&o.bbox[2]*o.bbox[3]>v.videoWidth*v.videoHeight*.04):motion();
+  track(d);paint()
+ }catch(e){}
+ setTimeout(loop,120)
+}
+const used=new Set(),qc=document.createElement("canvas"),qx=qc.getContext("2d",{willReadFrequently:true});
+const warned={};
+function checkToken(s){
+ const p=String(s).split(".");if(p[0]!=="SBUS1"||p.length!==4||sum(p[1]+p[2])!==p[3])return null;
+ const id=p[2].slice(0,4).toUpperCase();
+ if(used.has(p[2]))return{r:"used",id,n:p[2]};
+ const issuedAt=parseInt(p[1],36),age=Date.now()-issuedAt;
+ if(!Number.isFinite(issuedAt)||age < -10000||age > 120000)return{r:"old",id,n:p[2]};
+ used.add(p[2]);return{r:"ok",id}
+}
+function toast(a,b,c){
+ const t=$("toast"),h=document.createElement("div"),s=document.createElement("small");h.textContent=a;s.textContent=b;t.className="toast "+c;t.replaceChildren(h,s);
+ clearTimeout(toastT);toastT=setTimeout(()=>{t.className="toast";t.replaceChildren()},5000)
+}
+function ding(ok){
+ const o=A().createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type="sine";o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,n);
+ o.frequency.setValueAtTime(ok?880:300,n);if(ok)o.frequency.setValueAtTime(1320,n+.12);g.gain.setValueAtTime(0,n+(ok?.3:.25));o.start(n);o.stop(n+.35)
+}
+function reading(k){
+ if(k.r==="ok"){onScan();ding(1);toast("✓ TO‘LADI","Bir martalik QR № "+k.id+" · "+new Date().toLocaleTimeString(),"ok");return}
+ if(Date.now()-(warned[k.n]||0)<5000)return;warned[k.n]=Date.now();ding(0);
+ toast(k.r==="used"?"QR allaqachon ishlatilgan":"QR muddati tugagan","№ "+k.id+(k.r==="used"?" · har bir QR faqat bir marta ishlaydi":" · telefonda avtobus QR ini qayta skanerlang"),"warn")
+}
+setInterval(()=>{
+ const v=$("v");if(!run||!v.videoWidth||!window.jsQR)return;
+ qc.width=640;qc.height=Math.round(640*v.videoHeight/v.videoWidth);qx.drawImage(v,0,0,qc.width,qc.height);
+ const im=qx.getImageData(0,0,qc.width,qc.height),r=jsQR(im.data,im.width,im.height,{inversionAttempts:"dontInvert"});
+ const k=r&&checkToken(r.data);if(k)reading(k)
+},350);
+async function startCamera(){
+ A().resume();
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$("st").textContent="Brauzer kamerani qo‘llamaydi. Saytni HTTPS orqali oching.";return}
+ try{
+  if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());
+  cameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:camFacing},width:{ideal:1280},height:{ideal:720}}});
+  $("v").srcObject=cameraStream;await $("v").play();
+ }catch(e){$("st").textContent="Kamera ochilmadi. Brauzer sozlamalaridan kameraga ruxsat bering va saytni HTTPS orqali oching.";return}
+ bg=null;
+ if(!model&&!run){
+  $("st").textContent="Odam aniqlash modeli yuklanmoqda (internet kerak)…";
+  try{await loadJs("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js");await loadJs("https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js");model=await cocoSsd.load({base:"lite_mobilenet_v2"})}catch(e){model=null}
+ }
+ if(!run){run=true;loop()}
+ $("st").textContent="Kamera faol ("+(camFacing==="environment"?"orqa kamera":"old kamera")+") · Nazorat ishlayapti. Natijalarni tekshirib tasdiqlang.";
+}
+$("go").onclick=startCamera;
+$("switchCam").onclick=async()=>{camFacing=camFacing==="environment"?"user":"environment";if(cameraStream)await startCamera();else $("st").textContent="Tanlangan kamera: "+(camFacing==="environment"?"orqa kamera":"old kamera")+". Nazoratni boshlash tugmasini bosing."};
+window.addEventListener("pagehide",()=>{if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop())});
+$("bgb").onclick=()=>{bg=null};
+$("tP").onclick=()=>{A().resume();board({id:nextId++,fin:false,snap:snap(null)})};
+$("tS").onclick=()=>{A().resume();reading({r:"ok",id:"TEST"})};
+</script></body></html>
